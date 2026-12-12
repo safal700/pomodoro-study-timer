@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Study Timer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="timer-card" aria-label="Pomodoro study timer">
+      <div class="stats-bar" aria-label="Study statistics">
+        <div class="stat-pill">
+          <span id="sessions-today" class="stat-value">0</span>
+          <span class="stat-label">Sessions Completed Today</span>
+        </div>
+        <div class="stat-pill">
+          <span id="total-focus-minutes" class="stat-value">0</span>
+          <span class="stat-label">Total Focus Minutes</span>
+        </div>
+      </div>
+
+      <div class="mode-bar">
+        <div class="mode-tabs" role="tablist" aria-label="Timer modes">
+          <button
+            type="button"
+            class="mode-tab is-selected"
+            role="tab"
+            aria-selected="true"
+            data-mode="focus"
+          >
+            Focus
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            role="tab"
+            aria-selected="false"
+            data-mode="shortBreak"
+          >
+            Short Break
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            role="tab"
+            aria-selected="false"
+            data-mode="longBreak"
+          >
+            Long Break
+          </button>
+        </div>
+        <button
+          id="settings-btn"
+          class="settings-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="settings-panel"
+        >
+          Settings
+        </button>
+      </div>
+
+      <form id="settings-panel" class="settings-panel" hidden>
+        <div class="settings-grid">
+          <label class="setting-field">
+            <span class="setting-label">Focus (min)</span>
+            <input
+              id="setting-focus-minutes"
+              class="setting-input"
+              type="number"
+              min="1"
+              max="120"
+              value="25"
+              required
+            />
+          </label>
+          <label class="setting-field">
+            <span class="setting-label">Short Break</span>
+            <input
+              id="setting-short-break-minutes"
+              class="setting-input"
+              type="number"
+              min="1"
+              max="120"
+              value="5"
+              required
+            />
+          </label>
+          <label class="setting-field">
+            <span class="setting-label">Long Break</span>
+            <input
+              id="setting-long-break-minutes"
+              class="setting-input"
+              type="number"
+              min="1"
+              max="120"
+              value="15"
+              required
+            />
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button id="settings-cancel-btn" class="btn btn-ghost settings-action-btn" type="button">
+            Cancel
+          </button>
+          <button class="btn btn-primary settings-action-btn" type="submit">
+            Save
+          </button>
+        </div>
+      </form>
+
+      <header class="card-header">
+        <span id="mode-badge" class="badge">Focus Session</span>
+        <h1 class="title">Pomodoro Timer</h1>
+      </header>
+
+      <div class="ring-wrapper">
+        <svg class="progress-ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="ring-track" cx="120" cy="120" r="106" />
+          <circle
+            id="progress-circle"
+            class="ring-progress"
+            cx="120"
+            cy="120"
+            r="106"
+          />
+        </svg>
+
+        <div class="time-content">
+          <div
+            id="timer-display"
+            class="timer-display"
+            role="timer"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            25:00
+          </div>
+          <p id="timer-status" class="timer-status">Ready to focus</p>
+        </div>
+      </div>
+
+      <p id="active-task-banner" class="active-task-banner" hidden>
+        Active task: <strong id="active-task-label"></strong>
+      </p>
+
+      <div class="controls" role="group" aria-label="Timer controls">
+        <button id="start-btn" class="btn btn-primary" type="button">
+          Start
+        </button>
+        <button id="pause-btn" class="btn btn-secondary" type="button" disabled>
+          Pause
+        </button>
+        <button id="reset-btn" class="btn btn-ghost" type="button">
+          Reset
+        </button>
+      </div>
+
+      <div class="sound-bar" aria-label="Focus sound controls">
+        <div class="sound-top">
+          <span class="sound-label">Focus Sound</span>
+          <div class="sound-toggles" role="group" aria-label="Sound options">
+            <button
+              type="button"
+              class="sound-btn is-selected"
+              data-sound="off"
+              aria-pressed="true"
+            >
+              Off
+            </button>
+            <button
+              type="button"
+              class="sound-btn"
+              data-sound="rain"
+              aria-pressed="false"
+            >
+              Soft Rain
+            </button>
+            <button
+              type="button"
+              class="sound-btn"
+              data-sound="white"
+              aria-pressed="false"
+            >
+              White Noise
+            </button>
+          </div>
+        </div>
+        <div class="sound-volume-row">
+          <label class="volume-label" for="sound-volume">Volume</label>
+          <input
+            id="sound-volume"
+            class="volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="45"
+            aria-label="Focus sound volume"
+          />
+          <span id="sound-volume-value" class="volume-value">45%</span>
+        </div>
+      </div>
+
+      <footer class="card-footer">
+        <span class="hint"><kbd>Space</kbd> Start / Pause</span>
+        <span class="divider" aria-hidden="true">·</span>
+        <span class="hint"><kbd>R</kbd> Reset</span>
+      </footer>
+    </section>
+
+    <section class="tasks-card" aria-label="Today's study tasks">
+      <div class="tasks-header">
+        <h2 class="tasks-title">Today's Study Tasks</h2>
+        <span id="tasks-count" class="tasks-count">0 tasks</span>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <label class="sr-only" for="task-input">Add a study task</label>
+        <input
+          id="task-input"
+          class="task-input"
+          type="text"
+          placeholder="Add a study task..."
+          maxlength="120"
+          autocomplete="off"
+        />
+        <button class="btn btn-primary task-add-btn" type="submit">Add</button>
+      </form>
+
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+      <p id="tasks-empty" class="tasks-empty">
+        Add a task above and click it to set your active focus session.
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
